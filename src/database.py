@@ -17,8 +17,11 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL or not DATABASE_URL.startswith("postgresql"):
     raise ValueError("DATABASE_URL must be a valid PostgreSQL connection string (starting with 'postgresql://')")
 
+sqlalchemy_url = DATABASE_URL
+if sqlalchemy_url.startswith("postgresql://"):
+    sqlalchemy_url = sqlalchemy_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 engine = create_engine(
-    DATABASE_URL, 
+    sqlalchemy_url,
     echo=False,
     pool_size=20,          # Standard number of persistent connections to keep open
     max_overflow=10,       # Allow bursting up to 30 connections during spikes
